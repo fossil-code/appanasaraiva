@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ana Paula Saraiva — Method TORQ</title>
+  <!-- Configuração de Web App (PWA) para ícone bonito e tela cheia no iPhone e Android -->
+  <meta name="theme-color" content="#06242E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="APS TORQ" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306242E'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='Georgia, serif' font-size='64' font-weight='bold' fill='%23FAF8F5' letter-spacing='-2'%3EAPS%3C/text%3E%3Cpath d='M 24 128 Q 85 88 152 96' fill='none' stroke='%23B86B43' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M 152 72 L 156 88 L 172 92 L 156 96 L 152 112 L 148 96 L 132 92 L 148 88 Z' fill='%23D4956A'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306242E'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='Georgia, serif' font-size='64' font-weight='bold' fill='%23FAF8F5' letter-spacing='-2'%3EAPS%3C/text%3E%3Cpath d='M 24 128 Q 85 88 152 96' fill='none' stroke='%23B86B43' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M 152 72 L 156 88 L 172 92 L 156 96 L 152 112 L 148 96 L 132 92 L 148 88 Z' fill='%23D4956A'/%3E%3C/svg%3E" />
+  <!-- Fontes: Plus Jakarta Sans (estética limpa e elegante APS) + Playfair Display (Monograma APS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            serifDisplay: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            coral: '#B86B43',
+            coralSoft: '#FBF4EF',
+            amberTone: '#C88052',
+            navy: '#06242E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #FAF8F5;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(184, 107, 67, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(6, 36, 46, 0.06) 0px, transparent 48%),
+        radial-gradient(at 100% 100%, rgba(184, 107, 67, 0.06) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, rgba(6, 36, 46, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: #06242E;
+      margin: 0;
+      padding: 0;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      -webkit-text-size-adjust: 100%;
+    }
+    h1, h2, h3, #timerDisplay, #alunaHeaderName {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+    h1 { letter-spacing: 0.04em; }
+    .hidden { display: none !important; }
+    .card-shadow {
+      box-shadow: 0 2px 10px rgba(6, 36, 46, 0.03), 0 12px 32px -14px rgba(6, 36, 46, 0.08);
+      border-color: rgba(6, 36, 46, 0.05) !important;
+      border-radius: 22px !important;
+    }
+    header {
+      background-color: rgba(250, 248, 245, 0.92) !important;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(6, 36, 46, 0.05) !important;
+      padding: 12px 16px;
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      width: 100%;
+    }
+    #viewAluna section,
+    #alunaWorkoutList > div {
+      border: 1px solid rgba(6, 36, 46, 0.04) !important;
+      border-radius: 24px !important;
+      padding: 18px !important;
+      box-shadow: 0 4px 20px -8px rgba(6, 36, 46, 0.08) !important;
+    }
+    #viewAluna button {
+      min-height: 40px;
+      border-radius: 14px !important;
+      font-size: 13px !important;
+    }
+    #viewAluna input[type="number"],
+    #viewAluna input[type="text"],
+    #viewAluna select {
+      min-height: 38px;
+      border-radius: 12px !important;
+      font-size: 13px !important;
+      background-color: #F7F4F0 !important;
+      border-color: transparent !important;
+    }
+    #viewAluna input[type="number"]:focus,
+    #viewAluna input[type="text"]:focus,
+    #viewAluna select:focus {
+      background-color: #FFFFFF !important;
+      border-color: #B86B43 !important;
+      box-shadow: 0 0 0 3px rgba(184, 107, 67, 0.12);
+    }
+    #viewAluna .bg-amber-50,
+    #viewAluna .bg-indigo-50,
+    #viewAluna .bg-rose-50 {
+      background-color: #F7F4F0 !important;
+      border-color: rgba(6, 36, 46, 0.06) !important;
+    }
+    #btnAlunaFinishBottom {
+      min-height: 52px !important;
+      border-radius: 18px !important;
+      background: linear-gradient(135deg, #06242E 0%, #0F3D4A 100%) !important;
+      box-shadow: 0 10px 24px -8px rgba(6, 36, 46, 0.35) !important;
+      letter-spacing: 0.01em;
+    }
+    #btnInstallApp {
+      background-color: #F1ECE6 !important;
+      color: #06242E !important;
+      border: 1px solid rgba(6, 36, 46, 0.08) !important;
+    }
+    #timerDisplay {
+      font-size: 46px !important;
+      letter-spacing: -0.03em !important;
+      font-variant-numeric: tabular-nums;
+    }
+    section, aside { margin-bottom: 14px; }
+    .border-slate-200 { border-color: rgba(6, 36, 46, 0.07) !important; }
+    .border-slate-100 { border-color: rgba(6, 36, 46, 0.05) !important; }
+    .bg-white { background-color: #FFFFFF; }
+    .bg-slate-50 { background-color: #F7F4F0; }
+    .bg-slate-100 { background-color: #F1ECE6; }
+    .bg-slate-900 { background-color: #06242E; color: #FFFFFF; }
+    .bg-emerald-50 { background-color: #EEF3F4 !important; }
+    .bg-emerald-600 { background-color: #0F3D4A !important; color: #FFFFFF !important; }
+    .bg-emerald-500 { background-color: #175261 !important; color: #FFFFFF !important; }
+    .hover\:bg-emerald-700:hover, .hover\:bg-emerald-600:hover { background-color: #0A2E38 !important; }
+    .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-600 { color: #0F3D4A !important; }
+    .border-emerald-200, .border-emerald-300 { border-color: rgba(15, 61, 74, 0.22) !important; }
+    .bg-rose-50 { background-color: #FBF4EF !important; }
+    .bg-rose-500 { background-color: #B86B43 !important; color: #FFFFFF !important; }
+    .hover\:bg-rose-600:hover { background-color: #9A5331 !important; }
+    .text-rose-500, .text-rose-600, .text-rose-700 { color: #9A5331 !important; }
+    .border-rose-200 { border-color: rgba(184, 107, 67, 0.25) !important; }
+    .bg-amber-50 { background-color: #FBF6EE !important; }
+    .bg-amber-500 { background-color: #C88052 !important; color: #FFFFFF !important; }
+    .hover\:bg-amber-600:hover { background-color: #B86B43 !important; }
+    .text-amber-700, .text-amber-800, .text-amber-900 { color: #7C4D2F !important; }
+    .border-amber-200 { border-color: rgba(200, 128, 82, 0.28) !important; }
+    .bg-indigo-50 { background-color: #EFF2F4 !important; }
+    .text-indigo-600, .text-indigo-700, .text-indigo-800 { color: #1E3A47 !important; }
+    .border-indigo-200 { border-color: rgba(6, 36, 46, 0.16) !important; }
+    .border { border: 1px solid rgba(6, 36, 46, 0.07); }
+    .rounded-xl { border-radius: 14px; }
+    .rounded-2xl { border-radius: 20px; }
+    .rounded-lg { border-radius: 10px; }
+    .rounded-full { border-radius: 9999px; }
+    button {
+      font-family: inherit;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: #F1ECE6;
+      color: #06242E;
+      cursor: pointer;
+    }
+    input, textarea, select {
+      font-family: inherit;
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid rgba(6, 36, 46, 0.10);
+      border-radius: 10px;
+      background-color: #FAF8F5;
+      color: #06242E;
+      font-size: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #B86B43;
+    }
+    a { text-decoration: none; color: inherit; }
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1\.5 { gap: 6px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .grid { display: grid; gap: 10px; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .font-bold, .font-extrabold { font-weight: 700; }
+    .p-3, .p-3\.5, .p-4 { padding: 14px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-5 > * + * { margin-top: 20px; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho Global -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-11 rounded-xl bg-[#FBF4EF] border border-[#E6C7B3] flex items-center justify-center shrink-0 overflow-hidden">
+          <svg viewBox="0 0 96 60" class="w-11 h-9" xmlns="http://www.w3.org/2000/svg" aria-label="APS">
+            <defs>
+              <linearGradient id="copperGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#9A5331"/>
+                <stop offset="50%" stop-color="#D4956A"/>
+                <stop offset="100%" stop-color="#B86B43"/>
+              </linearGradient>
+            </defs>
+            <text x="44" y="42" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="31" font-weight="700" fill="#06242E" letter-spacing="-1">APS</text>
+            <path d="M 6 44 Q 36 18 82 24" fill="none" stroke="url(#copperGrad)" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 82 10 L 84 19 L 92 21 L 84 23 L 82 32 L 80 23 L 72 21 L 80 19 Z" fill="url(#copperGrad)"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-[#06242E] uppercase">Ana Paula Saraiva</h1>
+          <p class="text-[11px] font-semibold text-slate-500">Personal Trainer • Consultoria Fitness · <span class="text-[#B86B43] font-extrabold italic">METHOD TORQ</span></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="cloudStatusBadge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">☁ Conectando...</span>
+        <div id="modeSwitcher" class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btnModePersonal" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#06242E] text-white shadow-sm transition cursor-pointer">
+            Modo Personal
+          </button>
+          <button id="btnModeAluna" type="button" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#06242E] transition cursor-pointer">
+            Modo Aluna
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1">
+
+    <!-- MODO PERSONAL -->
+    <div id="viewPersonal" class="space-y-5">
+
+      <section class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1">Aluna ativa:</span>
+          <div id="studentButtons" class="flex flex-wrap gap-1.5"></div>
+          <button id="btnAddStudent" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer transition">+ Aluna</button>
+          <div id="newStudentBox" class="hidden flex items-center gap-1.5">
+            <input id="inputNewStudentName" type="text" placeholder="Nome da aluna..." class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200 w-36" />
+            <button id="btnConfirmNewStudent" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Salvar</button>
+            <button id="btnCancelNewStudent" type="button" class="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">×</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCopyStudentLink" type="button" title="Copiar link exclusivo para enviar à aluna" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition">🔗 Copiar link da aluna</button>
+          <button id="btnExportBackup" type="button" title="Baixar cópia de segurança de todas as alunas" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer transition">↓ Backup</button>
+          <label title="Restaurar cópia de segurança" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition">
+            ↑ Restaurar
+            <input id="inputImportBackup" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+          <button id="btnRemoveStudent" type="button" title="Remover aluna ativa" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer transition">× Remover aluna</button>
+        </div>
+      </section>
+
+      <div class="inline-flex bg-slate-200/70 p-1 rounded-xl border border-slate-200">
+        <button id="btnPersonalTabWorkouts" type="button" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer transition">🏋️ Treinos & Prescrição</button>
+        <button id="btnPersonalTabAssess" type="button" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition">📊 Avaliações</button>
+      </div>
+
+      <section id="personalAssessSection" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Avaliações Físicas</h2>
+              <p class="text-xs text-slate-500">Morfológica, Condicionamento e Neuromotora — compare a evolução entre datas.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="assessTabs" class="flex flex-wrap gap-1.5"></div>
+              <button id="btnAddAssessment" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer transition">+ Nova Avaliação</button>
+              <button id="btnRemoveAssessment" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer transition">× Remover</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-coral">1. Morfológica</h3>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Rótulo / Fase</label>
+                  <input id="assLabel" type="text" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Data</label>
+                  <input id="assDate" type="text" placeholder="DD/MM/AAAA" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Peso (kg)</label>
+                    <input id="assWeight" type="number" step="0.1" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Altura (cm)</label>
+                    <input id="assHeight" type="number" step="1" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">% Gordura</label>
+                    <input id="assBodyFat" type="number" step="0.1" class="w-full px-2 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Cintura (cm)</label>
+                    <input id="assWaist" type="number" step="0.5" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Quadril (cm)</label>
+                    <input id="assHip" type="number" step="0.5" class="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />
+                  </div>
+                  <div class="flex flex-col justify-end">
+                    <div class="px-2 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-center">
+                      <span class="block text-[9px] font-bold uppercase text-rose-500">IMC</span>
+                      <span id="assImcDisplay" class="text-xs font-extrabold text-coral">—</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">2. Condicionamento</h3>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">FC Repouso (bpm)</label>
+                  <input id="assFcRest" type="number" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Teste Aeróbio (ex.: Cooper / 12 min)</label>
+                  <input id="assAerobic" type="text" placeholder="Ex.: 1.850 m" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Observações Cardiorresp.</label>
+                  <textarea id="assCondNotes" rows="3" placeholder="Ex.: Boa recuperação pós-esforço..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"></textarea>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">3. Neuromotora</h3>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Flexibilidade (Sentar e Alcançar)</label>
+                  <input id="assFlex" type="text" placeholder="Ex.: 28 cm" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Prancha (segundos)</label>
+                  <input id="assPlank" type="number" placeholder="Ex.: 60" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Força / Flexões / Observações</label>
+                  <textarea id="assNeuroNotes" rows="3" placeholder="Ex.: 15 flexões joelho apoiado, bom equilíbrio..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 p-4 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between space-y-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Evolução nas Avaliações</h3>
+                <p class="text-[11px] text-slate-500">Peso (kg) × % de Gordura ao longo das datas.</p>
+              </div>
+              <div id="assessChart" class="w-full overflow-x-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="studentFeedbackBanner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-start gap-3">
+          <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">✓</span>
+          <div>
+            <p class="text-sm font-bold text-emerald-900">Último retorno da aluna</p>
+            <p id="studentFeedbackText" class="text-xs text-emerald-800"></p>
+          </div>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200 self-start sm:self-auto">Realizado</span>
+      </div>
+
+      <div id="personalWorkoutsGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <section class="lg:col-span-6 space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="weekButtons" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnAddWeek" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer transition">+ Semana</button>
+                <button id="btnDupWeek" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition">⧉ Duplicar</button>
+                <button id="btnRemoveWeek" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer transition">× Semana</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Nome da Semana</label>
+                <input id="inputWeekLabel" type="text" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Data / Período</label>
+                <input id="inputWeekDate" type="text" placeholder="DD/MM/AAAA" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Saudação para a Aluna</label>
+                <input id="inputPersonalGreeting" type="text" placeholder="Ex.: Bora sofrer com elegância hoje? 🔥" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Nome do Treino Ativo</label>
+                <input id="inputSplitName" type="text" placeholder="Ex.: Glúteo & Posterior" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Recado / Orientação para a Aluna</label>
+              <textarea id="inputPersonalNote" rows="2" class="w-full px-2.5 py-1.5 text-xs text-slate-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral"></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div id="splitButtons" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnAddSplit" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition">+ Treino</button>
+                <button id="btnRemoveSplit" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer transition">×</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="workoutList" class="space-y-4"></div>
+        </section>
+
+        <aside class="lg:col-span-3 bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Biblioteca</h2>
+              <p class="text-[11px] text-slate-500">Clique no <b>+</b> para adicionar ao treino ativo.</p>
+            </div>
+            <button id="btnToggleCustomEx" type="button" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0 cursor-pointer transition">+ Criar</button>
+          </div>
+          <div id="customExBox" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <input id="inputCustomExName" type="text" placeholder="Nome do exercício..." class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-coral" />
+            <select id="selectCustomExPrimary" class="w-full px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white">
+              <option value="Quadríceps">Alvo: Quadríceps</option>
+              <option value="Posterior">Alvo: Posterior</option>
+              <option value="Glúteos">Alvo: Glúteos</option>
+              <option value="Panturrilha">Alvo: Panturrilha</option>
+              <option value="Peitoral">Alvo: Peitoral</option>
+              <option value="Costas">Alvo: Costas</option>
+              <option value="Ombros">Alvo: Ombros</option>
+              <option value="Bíceps">Alvo: Bíceps</option>
+              <option value="Tríceps">Alvo: Tríceps</option>
+              <option value="Core">Alvo: Core</option>
+            </select>
+            <input id="inputCustomExSyn" type="text" placeholder="Sinergistas (ex: Glúteos, Core)" class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-coral" />
+            <div class="flex gap-1.5">
+              <button id="btnSaveCustomEx" type="button" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer transition">Salvar Exercício</button>
+              <button id="btnCancelCustomEx" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 cursor-pointer transition">×</button>
+            </div>
+          </div>
+          <input id="searchExercise" type="text" placeholder="Buscar exercício..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+          <div id="muscleFilters" class="flex flex-wrap gap-1.5"></div>
+          <div id="exerciseLibrary" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+        </aside>
+
+        <aside class="lg:col-span-3 space-y-4">
+          <div id="sessionHistoryCard" class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Histórico de Feedbacks</h2>
+                <p class="text-[11px] text-slate-500">Contexto de cada treino (RPE, sono, estresse).</p>
+              </div>
+              <span id="sessionHistoryCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">0</span>
+            </div>
+            <div id="contextChart" class="w-full overflow-x-auto"></div>
+            <div id="sessionHistoryList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-extrabold text-slate-900">Respostas TORQ</h2>
+              <button id="btnOpenSheetConfig" type="button" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition">⚙ Planilhas</button>
+            </div>
+
+            <div id="sheetConfigBox" class="hidden space-y-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Planilha 1: Anamnese</label>
+                <input id="inputSheetAnamnese" type="text" placeholder="https://docs.google.com/spreadsheets/..." class="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">Planilha 2: Acompanhamento</label>
+                <input id="inputSheetAcomp" type="text" placeholder="https://docs.google.com/spreadsheets/..." class="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-200 bg-white" />
+              </div>
+              <button id="btnSaveSheetUrl" type="button" class="w-full py-1 rounded-lg text-[11px] font-bold bg-slate-900 text-white cursor-pointer">Salvar Links</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+              <button id="tabTorqAnamnese" type="button" class="py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm cursor-pointer transition">1. Anamnese</button>
+              <button id="tabTorqAcomp" type="button" class="py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer transition">2. Acomp.</button>
+            </div>
+
+            <div id="panelTorqAnamnese" class="space-y-2">
+              <a id="linkOpenSheetAnamnese" href="#" target="_blank" rel="noopener" class="hidden block text-center py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Abrir Planilha Anamnese ↗</a>
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Objetivo Principal</label>
+                <input id="inputTorqGoal" type="text" placeholder="Ex.: Hipertrofia..." class="w-full px-2.5 py-1.5 text-xs text-slate-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Restrições / Dores / Lesões</label>
+                <textarea id="inputTorqAlerts" rows="2" placeholder="Ex.: Desconforto no joelho esquerdo..." class="w-full px-2.5 py-1.5 text-xs text-slate-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral"></textarea>
+              </div>
+            </div>
+
+            <div id="panelTorqAcomp" class="hidden space-y-2">
+              <a id="linkOpenSheetAcomp" href="#" target="_blank" rel="noopener" class="hidden block text-center py-1 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Abrir Planilha Acomp. ↗</a>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div>
+                  <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Sono / Estresse</label>
+                  <input id="inputTorqSleep" type="text" placeholder="Ex.: 7h · Mod." class="w-full px-2 py-1.5 text-xs text-slate-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+                </div>
+                <div>
+                  <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Último Peso</label>
+                  <input id="inputTorqWeight" type="text" placeholder="Ex.: 62,5 kg" class="w-full px-2 py-1.5 text-xs text-slate-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Observações / Ciclo / Alimentação</label>
+                <textarea id="inputTorqAcompNote" rows="2" placeholder="Ex.: Fase lútea, cansaço maior, ajustou água..." class="w-full px-2.5 py-1.5 text-xs text-slate-700 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-coral"></textarea>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
+              <button id="btnCopyAnamnese" type="button" class="flex-1 px-2 py-1.5 rounded-lg text-[10px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer transition">📋 Copiar Anamnese</button>
+              <button id="btnCopyAcompanhamento" type="button" class="flex-1 px-2 py-1.5 rounded-lg text-[10px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 cursor-pointer transition">📈 Copiar Acomp.</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Estímulo por Grupamento</h2>
+              <p class="text-[11px] text-slate-500">Séries diretas (Alvo) + indiretas (0,5× Sinergista).</p>
+            </div>
+            <div id="volumeSummary" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-slate-900">Evolução de Volume</h2>
+                <p class="text-[11px] text-slate-500">Esperado (tracejado) × Realizado (sólido).</p>
+              </div>
+              <select id="selectChartSplit" class="px-2 py-1 text-[11px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 cursor-pointer">
+                <option value="ALL">Todos</option>
+              </select>
+            </div>
+            <div id="evolutionChart" class="w-full overflow-x-auto"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- MODO ALUNA -->
+    <div id="viewAluna" class="hidden max-w-2xl mx-auto space-y-4">
+      <div class="inline-flex bg-slate-200/70 p-1 rounded-xl border border-slate-200">
+        <button id="btnAlunaTabWorkout" type="button" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer transition">🏋️ Meu Treino</button>
+        <button id="btnAlunaTabEvolution" type="button" class="px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition">📊 Minha Evolução</button>
+      </div>
+
+      <section id="alunaEvolutionSection" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-coral">Avaliações Físicas</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Sua Evolução</h2>
+            <p class="text-xs text-slate-500">Acompanhe suas avaliações completas — tudo sincroniza direto com a Personal.</p>
+          </div>
+        </div>
+        <div id="alunaAssessChart" class="w-full overflow-x-auto"></div>
+      </section>
+
+      <div id="alunaWorkoutSection" class="space-y-4">
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-4">
+          <div class="flex flex-col items-center text-center space-y-3">
+            <div>
+              <p id="alunaGreeting" class="text-[11px] font-bold uppercase tracking-wider text-coral">Bora treinar com foco hoje?</p>
+              <h2 id="alunaHeaderName" class="text-2xl font-extrabold text-[#06242E]">Tainá</h2>
+              <p id="alunaLastDone" class="text-xs text-slate-500">Última execução: ainda não registrada</p>
+            </div>
+            <div class="flex flex-col items-center justify-center gap-3 bg-transparent text-[#06242E] px-8 py-4 rounded-3xl mx-auto w-full max-w-xs">
+              <div class="text-center">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-[#06242E]/60 mb-1">Tempo de treino</p>
+                <p id="timerDisplay" class="font-mono text-4xl font-extrabold leading-none tracking-wider text-[#06242E]">00:00</p>
+              </div>
+              <div class="flex items-center justify-center gap-3 pt-2.5 border-t border-[#06242E]/15 w-full">
+                <button id="btnTimerStart" type="button" title="Iniciar" aria-label="Iniciar" class="w-11 h-11 rounded-2xl bg-[#B86B43] hover:bg-[#9A5331] text-white flex items-center justify-center cursor-pointer transition shadow-sm" style="background-color:#B86B43;color:#FFFFFF;">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button id="btnTimerPause" type="button" title="Pausar" aria-label="Pausar" class="w-11 h-11 rounded-2xl bg-[#1A4A5A] hover:bg-[#133844] text-white flex items-center justify-center cursor-pointer transition shadow-sm" style="background-color:#1A4A5A;color:#FFFFFF;">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                </button>
+                <button id="btnTimerFinish" type="button" title="Parar e Finalizar" aria-label="Parar e Finalizar" class="w-11 h-11 rounded-2xl bg-[#EFE9E2] hover:bg-[#E4DBD1] text-[#06242E] border border-[#06242E]/10 flex items-center justify-center cursor-pointer transition shadow-sm" style="background-color:#EFE9E2;color:#06242E;">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Semana</label>
+              <select id="alunaWeekSelect" class="w-full px-3 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-800 cursor-pointer"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Treino do Dia</label>
+              <div id="alunaSplitButtons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 mb-0.5">Recado da Personal</p>
+            <p id="alunaNoteText" class="text-xs text-amber-900"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <a href="https://docs.google.com/forms/d/1UPf5sM3kU6hAm8kZEVtGw9Hmx07f6BbW73aQOm43zE0/viewform" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">📋 Anamnese</a>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSf26mJ8beO-mwRGWNbKOlA6FMLAbdAdKtji8G8dDM965GehFQ/viewform" target="_blank" rel="noopener" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">📈 Acompanhamento</a>
+          </div>
+
+          <div class="pt-1">
+            <button id="btnInstallApp" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[#06242E] hover:bg-[#0A3442] text-white flex items-center justify-center gap-2 transition cursor-pointer">
+              <span>📲 Baixar / Adicionar na tela inicial do celular</span>
+            </button>
+            <div id="installAppGuide" class="hidden mt-2 p-3 rounded-xl bg-[#FBF4EF] border border-[#E6C7B3] text-[11px] text-[#06242E] space-y-1.5">
+              <p class="font-extrabold text-[#B86B43]">Como salvar como App no celular:</p>
+              <p><b>• iPhone (Safari):</b> toque no ícone <b>Compartilhar (⬆️)</b> → <b>Adicionar à Tela de Início</b>.</p>
+              <p><b>• Android (Chrome):</b> toque nos <b>3 pontinhos (⋮)</b> → <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</p>
+              <button id="btnCloseInstallGuide" type="button" class="mt-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white border border-[#E6C7B3] text-[#06242E] cursor-pointer">Entendi ✓</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="alunaWorkoutList" class="space-y-3"></div>
+
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 card-shadow space-y-3">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-coral">Feedback do Dia</p>
+            <h3 class="text-sm font-extrabold text-[#06242E]">Como você está se sentindo hoje?</h3>
+            <p class="text-[11px] text-slate-500">Esses dados vão direto para o histórico da Personal ao finalizar o treino.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Horas de sono</label>
+              <input id="fbSleepHours" type="number" step="0.5" min="0" max="16" placeholder="Ex.: 7.5" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Qualidade do sono</label>
+              <select id="fbSleepQual" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50">
+                <option value="Ótimo">Ótimo</option>
+                <option value="Bom" selected>Bom</option>
+                <option value="Regular">Regular</option>
+                <option value="Ruim">Ruim</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Ciclo menstrual</label>
+              <select id="fbCycle" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50">
+                <option value="Não se aplica" selected>Não se aplica</option>
+                <option value="Menstrual">Menstrual</option>
+                <option value="Folicular">Folicular</option>
+                <option value="Ovulatória">Ovulatória</option>
+                <option value="Lútea / TPM">Lútea / TPM</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Estresse (1–5)</label>
+              <select id="fbStress" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50">
+                <option value="1">1 — Muito baixo</option>
+                <option value="2">2 — Baixo</option>
+                <option value="3" selected>3 — Moderado</option>
+                <option value="4">4 — Alto</option>
+                <option value="5">5 — Muito alto</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Energia (1–5)</label>
+              <select id="fbEnergy" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50">
+                <option value="1">1 — Muito baixa</option>
+                <option value="2">2 — Baixa</option>
+                <option value="3">3 — Normal</option>
+                <option value="4" selected>4 — Boa</option>
+                <option value="5">5 — Excelente</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">RPE / Esforço (1–10)</label>
+              <input id="fbRpe" type="number" min="1" max="10" placeholder="Ex.: 8" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Dor / Fadiga muscular</label>
+              <select id="fbSoreness" class="w-full px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50">
+                <option value="Nenhuma" selected>Nenhuma</option>
+                <option value="Leve">Leve</option>
+                <option value="Moderada">Moderada</option>
+                <option value="Alta">Alta</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Alimentação / Hidratação</label>
+              <input id="fbFood" type="text" placeholder="Ex.: Comi bem, 2L de água..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Observações para a Personal</label>
+            <textarea id="fbNotes" rows="2" placeholder="Ex.: Senti o treino pesado hoje, ótimo pump no glúteo..." class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50"></textarea>
+          </div>
+        </section>
+
+        <div class="pt-2 pb-8">
+          <button id="btnAlunaFinishBottom" type="button" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+            ✓ Finalizar Treino e Enviar para a Personal
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const MUSCLE_GROUPS = [
+      'Quadríceps', 'Posterior', 'Glúteos', 'Panturrilha',
+      'Peitoral', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Core'
+    ];
+    const ANTAGONIST_PAIRS = [
+      ['Peitoral', 'Costas'],
+      ['Quadríceps', 'Posterior'],
+      ['Bíceps', 'Tríceps'],
+    ];
+
+    const EXERCISE_DB = [
+      // Quadríceps
+      { id: 'agachamento', name: 'Agachamento Livre', primary: 'Quadríceps', synergists: ['Glúteos', 'Core'], side: 'front' },
+      { id: 'agachamento_frontal', name: 'Front Squat (Agachamento Frontal)', primary: 'Quadríceps', synergists: ['Glúteos', 'Core'], side: 'front' },
+      { id: 'agachamento_overhead', name: 'Overhead Squat (CrossFit/LPO)', primary: 'Quadríceps', synergists: ['Ombros', 'Core', 'Glúteos'], side: 'front' },
+      { id: 'agachamento_smith', name: 'Agachamento no Smith', primary: 'Quadríceps', synergists: ['Glúteos'], side: 'front' },
+      { id: 'agachamento_goblet', name: 'Agachamento Goblet (Halter/KB)', primary: 'Quadríceps', synergists: ['Glúteos', 'Core'], side: 'front' },
+      { id: 'agachamento_sumo', name: 'Agachamento Sumô', primary: 'Quadríceps', synergists: ['Glúteos'], side: 'front' },
+      { id: 'agachamento_pistol', name: 'Pistol Squat (Unilateral)', primary: 'Quadríceps', synergists: ['Glúteos', 'Core'], side: 'front' },
+      { id: 'hack_machine', name: 'Hack Machine', primary: 'Quadríceps', synergists: ['Glúteos'], side: 'front' },
+      { id: 'legpress', name: 'Leg Press 45°', primary: 'Quadríceps', synergists: ['Glúteos', 'Posterior'], side: 'front' },
+      { id: 'legpress_horiz', name: 'Leg Press Horizontal', primary: 'Quadríceps', synergists: ['Glúteos'], side: 'front' },
+      { id: 'extensora', name: 'Cadeira Extensora', primary: 'Quadríceps', synergists: [], side: 'front' },
+      { id: 'afundo', name: 'Afundo com Halteres', primary: 'Quadríceps', synergists: ['Glúteos', 'Posterior'], side: 'front' },
+      { id: 'passada', name: 'Passada / Avanço (Walking Lunge)', primary: 'Quadríceps', synergists: ['Glúteos', 'Posterior'], side: 'front' },
+      { id: 'sissy_squat', name: 'Agachamento Sissy', primary: 'Quadríceps', synergists: ['Core'], side: 'front' },
+      { id: 'adutora', name: 'Cadeira Adutora', primary: 'Quadríceps', synergists: ['Glúteos'], side: 'front' },
+      { id: 'thruster', name: 'Thruster (CrossFit)', primary: 'Quadríceps', synergists: ['Ombros', 'Glúteos', 'Core'], side: 'front' },
+      { id: 'wall_ball', name: 'Wall Ball (CrossFit)', primary: 'Quadríceps', synergists: ['Ombros', 'Glúteos', 'Core'], side: 'front' },
+      { id: 'box_jump', name: 'Box Jump (Salto na Caixa)', primary: 'Quadríceps', synergists: ['Glúteos', 'Panturrilha'], side: 'front' },
+      { id: 'sled_push', name: 'Sled Push (Empurrar Trenó)', primary: 'Quadríceps', synergists: ['Glúteos', 'Core'], side: 'front' },
+      { id: 'wall_sit', name: 'Wall Sit (Isometria na Parede)', primary: 'Quadríceps', synergists: ['Glúteos'], side: 'front' },
+
+      // Posterior
+      { id: 'stiff', name: 'Stiff com Barra', primary: 'Posterior', synergists: ['Glúteos', 'Costas'], side: 'back' },
+      { id: 'stiff_halter', name: 'Stiff com Halteres', primary: 'Posterior', synergists: ['Glúteos'], side: 'back' },
+      { id: 'rdl', name: 'Levantamento Terra Romeno (RDL)', primary: 'Posterior', synergists: ['Glúteos', 'Costas'], side: 'back' },
+      { id: 'terra_conv', name: 'Levantamento Terra Convencional (Deadlift)', primary: 'Posterior', synergists: ['Glúteos', 'Costas', 'Core'], side: 'back' },
+      { id: 'terra_sumo', name: 'Levantamento Terra Sumô', primary: 'Posterior', synergists: ['Glúteos', 'Quadríceps'], side: 'back' },
+      { id: 'clean', name: 'Power Clean / Hang Clean (LPO)', primary: 'Posterior', synergists: ['Glúteos', 'Costas', 'Ombros'], side: 'back' },
+      { id: 'snatch', name: 'Power Snatch / Arranco (LPO)', primary: 'Posterior', synergists: ['Ombros', 'Glúteos', 'Core'], side: 'back' },
+      { id: 'kettlebell_swing', name: 'Kettlebell Swing (CrossFit)', primary: 'Posterior', synergists: ['Glúteos', 'Core', 'Ombros'], side: 'back' },
+      { id: 'flexora', name: 'Mesa Flexora', primary: 'Posterior', synergists: ['Panturrilha'], side: 'back' },
+      { id: 'flexora_sentada', name: 'Cadeira Flexora', primary: 'Posterior', synergists: ['Panturrilha'], side: 'back' },
+      { id: 'flexora_em_pe', name: 'Flexora em Pé (Unilateral)', primary: 'Posterior', synergists: ['Glúteos'], side: 'back' },
+      { id: 'bom_dia', name: 'Good Morning (Bom Dia)', primary: 'Posterior', synergists: ['Glúteos', 'Core'], side: 'back' },
+      { id: 'nordic_curl', name: 'Flexão Nórdica (Nordic Curl)', primary: 'Posterior', synergists: ['Glúteos'], side: 'back' },
+      { id: 'sled_pull', name: 'Sled Pull (Puxar Trenó)', primary: 'Posterior', synergists: ['Costas', 'Glúteos'], side: 'back' },
+
+      // Glúteos
+      { id: 'elevacao', name: 'Elevação Pélvica (Hip Thrust)', primary: 'Glúteos', synergists: ['Posterior'], side: 'back' },
+      { id: 'elevacao_uni', name: 'Elevação Pélvica Unilateral', primary: 'Glúteos', synergists: ['Posterior', 'Core'], side: 'back' },
+      { id: 'glute_bridge', name: 'Ponte de Glúteo (Glute Bridge)', primary: 'Glúteos', synergists: ['Posterior'], side: 'back' },
+      { id: 'bulgaro', name: 'Agachamento Búlgaro', primary: 'Glúteos', synergists: ['Quadríceps'], side: 'front' },
+      { id: 'abdutora', name: 'Cadeira Abdutora', primary: 'Glúteos', synergists: [], side: 'back' },
+      { id: 'abducao_elastico', name: 'Abdução com Mini Band (Clamshell)', primary: 'Glúteos', synergists: [], side: 'back' },
+      { id: 'coice_polia', name: 'Glúteo Coice na Polia', primary: 'Glúteos', synergists: ['Posterior'], side: 'back' },
+      { id: 'abducao_polia', name: 'Abdução de Quadril na Polia', primary: 'Glúteos', synergists: [], side: 'back' },
+      { id: 'step_up', name: 'Subida no Caixote (Step-up)', primary: 'Glúteos', synergists: ['Quadríceps'], side: 'front' },
+      { id: 'gluteo_4apoios', name: 'Glúteo 4 Apoios', primary: 'Glúteos', synergists: ['Core'], side: 'back' },
+      { id: 'frog_pump', name: 'Frog Pump (Glúteo Borboleta)', primary: 'Glúteos', synergists: [], side: 'back' },
+      { id: 'monster_walk', name: 'Monster Walk (Caminhada Lateral Band)', primary: 'Glúteos', synergists: ['Quadríceps'], side: 'back' },
+
+      // Panturrilha
+      { id: 'panturrilha', name: 'Panturrilha em Pé', primary: 'Panturrilha', synergists: [], side: 'back' },
+      { id: 'panturrilha_sentada', name: 'Panturrilha Sentada', primary: 'Panturrilha', synergists: [], side: 'back' },
+      { id: 'panturrilha_leg', name: 'Panturrilha no Leg Press', primary: 'Panturrilha', synergists: [], side: 'back' },
+      { id: 'double_under', name: 'Double Under / Pular Corda (CrossFit)', primary: 'Panturrilha', synergists: ['Ombros', 'Core'], side: 'back' },
+      { id: 'single_under', name: 'Single Under (Corda Simples)', primary: 'Panturrilha', synergists: ['Ombros'], side: 'back' },
+      { id: 'corrida_tiro', name: 'Corrida / Sprint (Esteira ou Rua)', primary: 'Panturrilha', synergists: ['Quadríceps', 'Posterior', 'Glúteos'], side: 'back' },
+
+      // Peitoral
+      { id: 'supino_reto', name: 'Supino Reto Barra', primary: 'Peitoral', synergists: ['Tríceps', 'Ombros'], side: 'front' },
+      { id: 'supino_reto_halter', name: 'Supino Reto Halteres', primary: 'Peitoral', synergists: ['Tríceps', 'Ombros'], side: 'front' },
+      { id: 'supino_incl', name: 'Supino Inclinado Halter', primary: 'Peitoral', synergists: ['Ombros', 'Tríceps'], side: 'front' },
+      { id: 'supino_incl_barra', name: 'Supino Inclinado Barra', primary: 'Peitoral', synergists: ['Ombros', 'Tríceps'], side: 'front' },
+      { id: 'supino_declinado', name: 'Supino Declinado', primary: 'Peitoral', synergists: ['Tríceps'], side: 'front' },
+      { id: 'supino_maquina', name: 'Supino Máquina (Chest Press)', primary: 'Peitoral', synergists: ['Tríceps', 'Ombros'], side: 'front' },
+      { id: 'crucifixo_halter', name: 'Crucifixo com Halteres', primary: 'Peitoral', synergists: ['Ombros'], side: 'front' },
+      { id: 'peck_deck', name: 'Peck Deck / Voador', primary: 'Peitoral', synergists: ['Ombros'], side: 'front' },
+      { id: 'crossover', name: 'Crossover na Polia', primary: 'Peitoral', synergists: ['Ombros'], side: 'front' },
+      { id: 'flexao_braco', name: 'Flexão de Braço (Push-up)', primary: 'Peitoral', synergists: ['Tríceps', 'Core'], side: 'front' },
+      { id: 'flexao_diamante', name: 'Flexão Diamante', primary: 'Peitoral', synergists: ['Tríceps'], side: 'front' },
+      { id: 'burpee', name: 'Burpee (CrossFit/Funcional)', primary: 'Peitoral', synergists: ['Quadríceps', 'Core', 'Ombros'], side: 'front' },
+      { id: 'burpee_box', name: 'Burpee Box Jump Over (CrossFit)', primary: 'Peitoral', synergists: ['Quadríceps', 'Glúteos', 'Core'], side: 'front' },
+      { id: 'dips_argola', name: 'Ring Dips / Paralelas (Calistenia)', primary: 'Peitoral', synergists: ['Tríceps', 'Ombros'], side: 'front' },
+
+      // Costas
+      { id: 'puxada', name: 'Puxada Frontal (Aberta)', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'puxada_supinada', name: 'Puxada Supinada / Triângulo', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'barra_fixa', name: 'Barra Fixa (Pull-up / Calistenia)', primary: 'Costas', synergists: ['Bíceps', 'Core'], side: 'back' },
+      { id: 'chin_up', name: 'Barra Fixa Supinada (Chin-up)', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'chest_to_bar', name: 'Chest-to-Bar (CrossFit)', primary: 'Costas', synergists: ['Bíceps', 'Core'], side: 'back' },
+      { id: 'muscle_up', name: 'Muscle-up (Barra / Argola)', primary: 'Costas', synergists: ['Tríceps', 'Peitoral', 'Core'], side: 'back' },
+      { id: 'rope_climb', name: 'Rope Climb (Subida na Corda)', primary: 'Costas', synergists: ['Bíceps', 'Core'], side: 'back' },
+      { id: 'remada_curvada', name: 'Remada Curvada Barra', primary: 'Costas', synergists: ['Bíceps', 'Posterior'], side: 'back' },
+      { id: 'remada_pendlay', name: 'Remada Pendlay', primary: 'Costas', synergists: ['Bíceps', 'Posterior'], side: 'back' },
+      { id: 'remada_baixa', name: 'Remada Baixa na Polia', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'remada_serrote', name: 'Remada Unilateral (Serrote)', primary: 'Costas', synergists: ['Bíceps', 'Core'], side: 'back' },
+      { id: 'remada_articulada', name: 'Remada Articulada Máquina', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'remada_cavalinho', name: 'Remada Cavalinho (T-Bar)', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'remada_erg', name: 'Remo Ergômetro (Row / CrossFit)', primary: 'Costas', synergists: ['Quadríceps', 'Posterior', 'Core'], side: 'back' },
+      { id: 'pulldown', name: 'Pulldown na Polia', primary: 'Costas', synergists: ['Core'], side: 'back' },
+      { id: 'face_pull', name: 'Face Pull na Polia', primary: 'Costas', synergists: ['Ombros'], side: 'back' },
+      { id: 'australian_pullup', name: 'Remada Australiana (Ring Row)', primary: 'Costas', synergists: ['Bíceps'], side: 'back' },
+      { id: 'superman', name: 'Hiperextensão / Superman', primary: 'Costas', synergists: ['Glúteos', 'Posterior'], side: 'back' },
+
+      // Ombros
+      { id: 'desenvolvimento', name: 'Desenvolvimento Halter', primary: 'Ombros', synergists: ['Tríceps'], side: 'front' },
+      { id: 'desenvolvimento_barra', name: 'Desenvolvimento Militar (Strict Press)', primary: 'Ombros', synergists: ['Tríceps', 'Core'], side: 'front' },
+      { id: 'push_press', name: 'Push Press (CrossFit/LPO)', primary: 'Ombros', synergists: ['Quadríceps', 'Tríceps'], side: 'front' },
+      { id: 'push_jerk', name: 'Push Jerk / Split Jerk (LPO)', primary: 'Ombros', synergists: ['Quadríceps', 'Tríceps', 'Core'], side: 'front' },
+      { id: 'desenvolvimento_maq', name: 'Desenvolvimento Máquina', primary: 'Ombros', synergists: ['Tríceps'], side: 'front' },
+      { id: 'elev_lateral', name: 'Elevação Lateral Halter', primary: 'Ombros', synergists: [], side: 'front' },
+      { id: 'elev_lateral_polia', name: 'Elevação Lateral na Polia', primary: 'Ombros', synergists: [], side: 'front' },
+      { id: 'elev_frontal', name: 'Elevação Frontal', primary: 'Ombros', synergists: [], side: 'front' },
+      { id: 'crucifixo_inverso', name: 'Crucifixo Inverso (Posterior)', primary: 'Ombros', synergists: ['Costas'], side: 'back' },
+      { id: 'hspu', name: 'Handstand Push-up (HSPU)', primary: 'Ombros', synergists: ['Tríceps', 'Core'], side: 'front' },
+      { id: 'wall_walk', name: 'Wall Walk (CrossFit)', primary: 'Ombros', synergists: ['Core', 'Tríceps'], side: 'front' },
+      { id: 'arnold_press', name: 'Desenvolvimento Arnold', primary: 'Ombros', synergists: ['Tríceps'], side: 'front' },
+      { id: 'encolhimento', name: 'Encolhimento de Ombros (Trapézio)', primary: 'Ombros', synergists: ['Costas'], side: 'back' },
+      { id: 'battle_rope', name: 'Corda Naval (Battle Rope)', primary: 'Ombros', synergists: ['Core'], side: 'front' },
+
+      // Bíceps
+      { id: 'rosca_direta', name: 'Rosca Direta Barra', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_w', name: 'Rosca Direta Barra W', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_alternada', name: 'Rosca Alternada Halter', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_martelo', name: 'Rosca Martelo', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_scott', name: 'Rosca Scott', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_inclinada', name: 'Rosca Inclinada 45°', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_concentrada', name: 'Rosca Concentrada', primary: 'Bíceps', synergists: [], side: 'front' },
+      { id: 'rosca_polia', name: 'Rosca Direta na Polia', primary: 'Bíceps', synergists: [], side: 'front' },
+
+      // Tríceps
+      { id: 'triceps_corda', name: 'Tríceps Corda na Polia', primary: 'Tríceps', synergists: [], side: 'back' },
+      { id: 'triceps_barra', name: 'Tríceps Barra Reta Polia', primary: 'Tríceps', synergists: [], side: 'back' },
+      { id: 'triceps_testa', name: 'Tríceps Testa', primary: 'Tríceps', synergists: [], side: 'back' },
+      { id: 'triceps_frances', name: 'Tríceps Francês', primary: 'Tríceps', synergists: [], side: 'back' },
+      { id: 'triceps_coice', name: 'Tríceps Coice', primary: 'Tríceps', synergists: [], side: 'back' },
+      { id: 'triceps_banco', name: 'Tríceps no Banco (Mergulho)', primary: 'Tríceps', synergists: ['Ombros'], side: 'back' },
+      { id: 'triceps_uni_polia', name: 'Tríceps Unilateral Polia', primary: 'Tríceps', synergists: [], side: 'back' },
+
+      // Core & Condicionamento
+      { id: 'prancha', name: 'Prancha Isométrica', primary: 'Core', synergists: ['Ombros'], side: 'front' },
+      { id: 'prancha_lateral', name: 'Prancha Lateral', primary: 'Core', synergists: ['Ombros'], side: 'front' },
+      { id: 'toes_to_bar', name: 'Toes to Bar (CrossFit)', primary: 'Core', synergists: ['Costas', 'Ombros'], side: 'front' },
+      { id: 'hollow_hold', name: 'Hollow Hold (Canoinha)', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'v_up', name: 'V-Up (Abdominal Canivete)', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'sit_up', name: 'Abdominal Sit-Up (AbMat)', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'abdominal_supra', name: 'Abdominal Supra', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'abdominal_infra', name: 'Abdominal Infra', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'abdominal_polia', name: 'Abdominal na Polia (Crunch)', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'dead_bug', name: 'Dead Bug', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'russian_twist', name: 'Giro Russo (Russian Twist)', primary: 'Core', synergists: [], side: 'front' },
+      { id: 'mountain_climber', name: 'Mountain Climber (Escalador)', primary: 'Core', synergists: ['Ombros', 'Quadríceps'], side: 'front' },
+      { id: 'farmers_walk', name: 'Farmers Walk (Caminhada do Fazendeiro)', primary: 'Core', synergists: ['Ombros', 'Costas', 'Glúteos'], side: 'front' },
+      { id: 'air_bike', name: 'Air Bike / Assault Bike (Cardio)', primary: 'Core', synergists: ['Quadríceps', 'Ombros'], side: 'front' },
+      { id: 'skierg', name: 'SkiErg (CrossFit/Cardio)', primary: 'Core', synergists: ['Costas', 'Tríceps'], side: 'front' },
+    ];
+
+    function makeSet(reps, kg) {
+      return { expReps: String(reps), expKg: String(kg), actReps: String(reps), actKg: String(kg) };
+    }
+
+    function createStudentData(name, samplePreset = 'taina') {
+      const splitsA = samplePreset === 'taina'
+        ? [
+            { id: 'ex1', exId: 'agachamento', method: 'Padrão', done: false, rest: '90s', sets: [makeSet(12, 40), makeSet(10, 50), makeSet(8, 56)] },
+            { id: 'ex2', exId: 'legpress', method: 'Método 3/7', done: false, rest: '60s', sets: [makeSet(15, 100), makeSet(12, 120), makeSet(10, 130)] },
+            { id: 'ex3', exId: 'extensora', method: 'Drop-set última', done: false, rest: '60s', sets: [makeSet(15, 35), makeSet(12, 40), makeSet(10, 45)] },
+          ]
+        : [
+            { id: 'exj1', exId: 'elevacao', method: 'Pausa 2s topo', done: false, rest: '90s', sets: [makeSet(12, 60), makeSet(10, 70), makeSet(10, 70)] },
+            { id: 'exj2', exId: 'stiff', method: 'Padrão', done: false, rest: '90s', sets: [makeSet(12, 30), makeSet(12, 34)] },
+          ];
+      const splitsB = samplePreset === 'taina'
+        ? [
+            { id: 'ex4', exId: 'supino_reto', method: 'Padrão', done: false, rest: '90s', sets: [makeSet(12, 20), makeSet(10, 24), makeSet(8, 26)] },
+            { id: 'ex5', exId: 'puxada', method: 'Padrão', done: false, rest: '75s', sets: [makeSet(12, 35), makeSet(10, 40), makeSet(10, 40)] },
+            { id: 'ex6', exId: 'elev_lateral', method: 'Cadência 3010', done: false, rest: '45s', sets: [makeSet(15, 6), makeSet(15, 6), makeSet(12, 7)] },
+          ]
+        : [
+            { id: 'exj3', exId: 'supino_incl', method: 'Padrão', done: false, rest: '75s', sets: [makeSet(12, 14), makeSet(10, 16)] },
+            { id: 'exj4', exId: 'remada_curvada', method: 'Padrão', done: false, rest: '75s', sets: [makeSet(12, 24), makeSet(10, 28)] },
+          ];
+
+      return {
+        name,
+        greeting: samplePreset === 'taina' ? 'Pronta para sofrer com elegância hoje? 🔥' : 'Bora entregar 100% no treino de hoje!',
+        lastDone: null,
+        feedback: '',
+        sessionLogs: [],
+        activeWeekIdx: 0,
+        activeSplitIdx: 0,
+        torq: {
+          goal: samplePreset === 'taina' ? 'Hipertrofia de membros inferiores' : 'Definição e ganho de força',
+          alerts: samplePreset === 'taina' ? 'Nenhum desconforto grave. Atenção à amplitude.' : 'Manter coluna neutra no Stiff.',
+          sleep: samplePreset === 'taina' ? '7h · Bom · Mod.' : '6h30 · Regular · Alto',
+          weight: samplePreset === 'taina' ? '61,5 kg' : '58,0 kg',
+          acompNote: samplePreset === 'taina' ? 'Energia boa nos treinos da manhã.' : 'Sono mais curto essa semana.',
+        },
+        activeAssessIdx: 0,
+        assessments: [
+          { label: 'Av. 1', date: '01/03/2026', weight: '63.0', height: '165', bodyFat: '25.5', waist: '73', hip: '98', fcRest: '68', aerobic: '1750 m', condNotes: 'Boa disposição.', flex: '24 cm', plank: '45', neuroNotes: 'Bom controle.' }
+        ],
+        weeks: [
+          {
+            label: 'Semana 7',
+            date: '04/05/2026',
+            note: 'Foco em amplitude máxima e cadência controlada.',
+            splits: [
+              { id: 'A', name: 'Treino A', items: splitsA },
+              { id: 'B', name: 'Treino B', items: splitsB },
+            ]
+          },
+          {
+            label: 'Semana 8',
+            date: '11/05/2026',
+            note: 'Progressão leve (+2kg) nos exercícios principais.',
+            splits: [
+              { id: 'A', name: 'Treino A', items: JSON.parse(JSON.stringify(splitsA)) },
+              { id: 'B', name: 'Treino B', items: JSON.parse(JSON.stringify(splitsB)) },
+            ]
+          }
+        ]
+      };
+    }
+
+    const state = {
+      activeStudentIdx: 0,
+      muscleFilter: 'Todos',
+      searchQuery: '',
+      chartSplitFilter: 'ALL',
+      sheetAnamneseUrl: '',
+      sheetAcompUrl: '',
+      timerSeconds: 0,
+      timerInterval: null,
+      students: [
+        createStudentData('Tainá', 'taina'),
+        createStudentData('Joana', 'joana'),
+      ]
+    };
+
+    function getStudent() { return state.students[state.activeStudentIdx] || state.students[0]; }
+    function getWeek() {
+      const st = getStudent();
+      if (!st.weeks[st.activeWeekIdx]) st.activeWeekIdx = 0;
+      return st.weeks[st.activeWeekIdx];
+    }
+    function getSplit() {
+      const wk = getWeek();
+      if (!wk.splits[getStudent().activeSplitIdx]) getStudent().activeSplitIdx = 0;
+      return wk.splits[getStudent().activeSplitIdx];
+    }
+    function getExById(id) { return EXERCISE_DB.find(e => e.id === id) || EXERCISE_DB[0]; }
+    function ytSearchUrl(name) { return `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' execução correta')}`; }
+    function calcBest1RM(sets = []) {
+      let best = 0;
+      sets.forEach(s => {
+        const kg = parseFloat(s.actKg) || parseFloat(s.expKg) || 0;
+        const reps = parseFloat(s.actReps) || parseFloat(s.expReps) || 0;
+        if (kg > 0 && reps > 0) {
+          const rm = reps === 1 ? kg : kg * (1 + reps / 30);
+          if (rm > best) best = rm;
+        }
+      });
+      return Math.round(best * 10) / 10;
+    }
+    function format1RMBadge(sets = []) {
+      const rm = calcBest1RM(sets);
+      if (rm <= 0) return '';
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">1RM est.: ${rm} kg</span>`;
+    }
+    function formatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', info: 'bg-slate-800 text-white' };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+    }
+
+    let cloudSaveTimer = null;
+    function scheduleCloudSave() {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => {
+        if (typeof window.__apsCloudPush === 'function') {
+          window.__apsCloudPush();
+        }
+      }, 600);
+    }
+
+    function renderAnatomySvg(primary, synergists = []) {
+      const col = (m) => (m === primary ? '#B86B43' : synergists.includes(m) ? '#D4956A' : '#CBD5E1');
+      return `
+        <svg viewBox="0 0 110 74" class="w-24 h-16 shrink-0" xmlns="http://www.w3.org/2000/svg">
+          <text x="27" y="9" text-anchor="middle" font-size="6.5" fill="#94A3B8" font-weight="bold">FRENTE</text>
+          <circle cx="27" cy="17" r="4.5" fill="#E2E8F0"/>
+          <rect x="20" y="23" width="14" height="9" rx="3" fill="${col('Peitoral')}"/>
+          <circle cx="17" cy="25" r="3.2" fill="${col('Ombros')}"/>
+          <circle cx="37" cy="25" r="3.2" fill="${col('Ombros')}"/>
+          <rect x="14" y="28" width="4.2" height="12" rx="2" fill="${col('Bíceps')}"/>
+          <rect x="35.8" y="28" width="4.2" height="12" rx="2" fill="${col('Bíceps')}"/>
+          <rect x="21" y="33" width="12" height="10" rx="2" fill="${col('Core')}"/>
+          <rect x="19" y="44" width="6.5" height="18" rx="3" fill="${col('Quadríceps')}"/>
+          <rect x="28.5" y="44" width="6.5" height="18" rx="3" fill="${col('Quadríceps')}"/>
+          <text x="83" y="9" text-anchor="middle" font-size="6.5" fill="#94A3B8" font-weight="bold">COSTAS</text>
+          <circle cx="83" cy="17" r="4.5" fill="#E2E8F0"/>
+          <rect x="75" y="23" width="16" height="14" rx="3" fill="${col('Costas')}"/>
+          <rect x="70" y="28" width="4.2" height="12" rx="2" fill="${col('Tríceps')}"/>
+          <rect x="91.8" y="28" width="4.2" height="12" rx="2" fill="${col('Tríceps')}"/>
+          <rect x="76" y="38" width="14" height="7" rx="3" fill="${col('Glúteos')}"/>
+          <rect x="75" y="46" width="6.5" height="13" rx="3" fill="${col('Posterior')}"/>
+          <rect x="84.5" y="46" width="6.5" height="13" rx="3" fill="${col('Posterior')}"/>
+          <rect x="76" y="60" width="4.5" height="10" rx="2" fill="${col('Panturrilha')}"/>
+          <rect x="85.5" y="60" width="4.5" height="10" rx="2" fill="${col('Panturrilha')}"/>
+        </svg>`;
+    }
+
+    function selectStudent(idx) {
+      state.activeStudentIdx = idx;
+      state.chartSplitFilter = 'ALL';
+      renderAll();
+    }
+
+    function renderFilters() {
+      const wrap = document.getElementById('muscleFilters');
+      if (!wrap) return;
+      const cats = ['Todos', ...MUSCLE_GROUPS];
+      wrap.innerHTML = cats.map(c => {
+        const active = c === state.muscleFilter;
+        return `<button type="button" data-cat="${c}" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
+          active ? 'bg-coral text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${c}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.muscleFilter = btn.dataset.cat;
+          renderFilters();
+          renderLibrary();
+        });
+      });
+    }
+
+    function renderStudentControls() {
+      const wrap = document.getElementById('studentButtons');
+      wrap.innerHTML = state.students.map((st, idx) => {
+        const active = idx === state.activeStudentIdx;
+        return `<button type="button" data-sidx="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+          active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${st.name}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => selectStudent(Number(btn.dataset.sidx)));
+      });
+
+      const st = getStudent();
+      const banner = document.getElementById('studentFeedbackBanner');
+      if (st.feedback) {
+        banner.classList.remove('hidden');
+        document.getElementById('studentFeedbackText').textContent = st.feedback;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      renderSessionHistory();
+      if (!st.torq) st.torq = { goal: '', alerts: '', sleep: '', weight: '', acompNote: '' };
+      document.getElementById('inputTorqGoal').value = st.torq.goal || '';
+      document.getElementById('inputTorqAlerts').value = st.torq.alerts || '';
+      document.getElementById('inputTorqSleep').value = st.torq.sleep || '';
+      document.getElementById('inputTorqWeight').value = st.torq.weight || '';
+      document.getElementById('inputTorqAcompNote').value = st.torq.acompNote || '';
+    }
+
+    function renderLibrary() {
+      const q = state.searchQuery.toLowerCase();
+      const list = EXERCISE_DB.filter(ex => {
+        const matchCat = state.muscleFilter === 'Todos' || ex.primary === state.muscleFilter;
+        const matchQ = !q || ex.name.toLowerCase().includes(q) || ex.primary.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const wrap = document.getElementById('exerciseLibrary');
+      wrap.innerHTML = list.map(ex => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${ex.name}</p>
+            <p class="text-[10px] font-semibold text-coral">${ex.primary}</p>
+          </div>
+          <button type="button" data-add="${ex.id}" class="w-7 h-7 rounded-lg bg-slate-900 hover:bg-coral text-white font-bold text-sm shrink-0 cursor-pointer transition">+</button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400 text-center py-4">Nenhum exercício encontrado.</p>';
+
+      wrap.querySelectorAll('button[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sp = getSplit();
+          sp.items.push({
+            id: 'item_' + Date.now() + '_' + Math.random().toString(16).slice(2, 6),
+            exId: btn.dataset.add,
+            method: 'Padrão',
+            done: false,
+            rest: '60s',
+            sets: [makeSet(12, 20), makeSet(10, 20), makeSet(10, 20)]
+          });
+          showToast(`${getExById(btn.dataset.add).name} adicionado ao ${sp.name}!`, 'success');
+          renderWorkout();
+          renderVolumeSummary();
+          renderEvolutionChart();
+          renderAlunaView();
+          scheduleCloudSave();
+        });
+      });
+    }
+
+    function renderWeekControls() {
+      const st = getStudent();
+      const wrap = document.getElementById('weekButtons');
+      wrap.innerHTML = st.weeks.map((wk, idx) => {
+        const active = idx === st.activeWeekIdx;
+        return `<button type="button" data-widx="${idx}" class="px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+          active ? 'bg-coral text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${wk.label}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.activeWeekIdx = Number(btn.dataset.widx);
+          st.activeSplitIdx = 0;
+          renderAll();
+        });
+      });
+      const wk = getWeek();
+      document.getElementById('inputWeekLabel').value = wk.label;
+      document.getElementById('inputWeekDate').value = wk.date;
+      document.getElementById('inputPersonalNote').value = wk.note;
+      document.getElementById('inputPersonalGreeting').value = st.greeting || '';
+    }
+
+    function renderSplitButtons() {
+      const wk = getWeek();
+      const st = getStudent();
+      const wrap = document.getElementById('splitButtons');
+      document.getElementById('inputSplitName').value = getSplit().name || '';
+      wrap.innerHTML = wk.splits.map((sp, idx) => {
+        const active = idx === st.activeSplitIdx;
+        return `<button type="button" data-spidx="${idx}" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+          active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${sp.name}</button>`;
+      }).join('');
+      wrap.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          st.activeSplitIdx = Number(btn.dataset.spidx);
+          renderSplitButtons();
+          renderWorkout();
+          renderVolumeSummary();
+          renderAlunaView();
+        });
+      });
+
+      const sel = document.getElementById('selectChartSplit');
+      const allIds = Array.from(new Set(st.weeks.flatMap(w => w.splits.map(s => s.id))));
+      sel.innerHTML = `<option value="ALL">Todos</option>` + allIds.map(id => `<option value="${id}">Treino ${id}</option>`).join('');
+      sel.value = allIds.includes(state.chartSplitFilter) ? state.chartSplitFilter : 'ALL';
+    }
+
+    function renderWorkout() {
+      const sp = getSplit();
+      const wrap = document.getElementById('workoutList');
+      if (!sp.items.length) {
+        wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 border border-dashed border-slate-300 text-center text-sm text-slate-500">Nenhum exercício neste treino. Clique no <b>+</b> da biblioteca ao lado para adicionar!</div>`;
+        return;
+      }
+      wrap.innerHTML = sp.items.map((item, exIdx) => {
+        const ex = getExById(item.exId);
+        const rowsHtml = item.sets.map((s, sIdx) => `
+          <div class="grid grid-cols-12 gap-1.5 items-center text-xs py-1 border-b border-slate-100 last:border-0">
+            <span class="col-span-1 font-bold text-slate-400">S${sIdx + 1}</span>
+            <div class="col-span-5 grid grid-cols-2 gap-1">
+              <input data-ex="${exIdx}" data-set="${sIdx}" data-field="expReps" type="number" value="${s.expReps}" placeholder="Reps" class="w-full px-1.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-center font-semibold text-slate-700" />
+              <input data-ex="${exIdx}" data-set="${sIdx}" data-field="expKg" type="number" value="${s.expKg}" placeholder="kg" class="w-full px-1.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-center font-semibold text-slate-700" />
+            </div>
+            <div class="col-span-5 grid grid-cols-2 gap-1">
+              <input data-ex="${exIdx}" data-set="${sIdx}" data-field="actReps" type="number" value="${s.actReps}" placeholder="Reps" class="w-full px-1.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50/50 text-center font-bold text-emerald-800" />
+              <input data-ex="${exIdx}" data-set="${sIdx}" data-field="actKg" type="number" value="${s.actKg}" placeholder="kg" class="w-full px-1.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50/50 text-center font-bold text-emerald-800" />
+            </div>
+            <button type="button" data-delset="${exIdx}:${sIdx}" class="col-span-1 text-rose-400 hover:text-rose-600 font-bold cursor-pointer">×</button>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 card-shadow space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">${ex.name}</h3>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-coral border border-rose-200">${ex.primary}</span>
+                  ${ex.synergists.map(sy => `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">${sy}</span>`).join('')}
+                  ${format1RMBadge(item.sets)}
+                  <a href="${ytSearchUrl(ex.name)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">▶ Vídeo YT</a>
+                </div>
+              </div>
+              <button type="button" data-delex="${exIdx}" class="text-xs font-bold text-rose-500 hover:text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg cursor-pointer">Remover</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Método / Adaptação</label>
+                <input data-meta="${exIdx}" data-mfield="method" type="text" value="${item.method}" class="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5">Descanso</label>
+                <input data-meta="${exIdx}" data-mfield="rest" type="text" value="${item.rest}" class="w-full px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-700" />
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-2.5">
+              <div class="grid grid-cols-12 gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+                <span class="col-span-1">#</span>
+                <span class="col-span-5 text-center">Esperado (Reps / kg)</span>
+                <span class="col-span-5 text-center text-emerald-700">Aluna Fez (Reps / kg)</span>
+                <span class="col-span-1"></span>
+              </div>
+              ${rowsHtml}
+              <button type="button" data-addset="${exIdx}" class="mt-2 w-full py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer transition">+ Adicionar série</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      wrap.querySelectorAll('input[data-field]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          sp.items[Number(inp.dataset.ex)].sets[Number(inp.dataset.set)][inp.dataset.field] = inp.value;
+          renderEvolutionChart();
+          renderAlunaView();
+          scheduleCloudSave();
+        });
+      });
+      wrap.querySelectorAll('input[data-meta]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          sp.items[Number(inp.dataset.meta)][inp.dataset.mfield] = inp.value;
+          renderAlunaView();
+          scheduleCloudSave();
+        });
+      });
+      wrap.querySelectorAll('button[data-addset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = sp.items[Number(btn.dataset.addset)];
+          const last = item.sets[item.sets.length - 1] || makeSet(10, 20);
+          item.sets.push(makeSet(last.expReps, last.expKg));
+          renderWorkout();
+          renderVolumeSummary();
+          renderEvolutionChart();
+          renderAlunaView();
+          scheduleCloudSave();
+        });
+      });
+      wrap.querySelectorAll('button[data-delset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [exI, sI] = btn.dataset.delset.split(':').map(Number);
+          if (sp.items[exI].sets.length > 1) {
+            sp.items[exI].sets.splice(sI, 1);
+            renderWorkout();
+            renderVolumeSummary();
+            renderEvolutionChart();
+            renderAlunaView();
+            scheduleCloudSave();
+          }
+        });
+      });
+      wrap.querySelectorAll('button[data-delex]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sp.items.splice(Number(btn.dataset.delex), 1);
+          renderWorkout();
+          renderVolumeSummary();
+          renderEvolutionChart();
+          renderAlunaView();
+          scheduleCloudSave();
+        });
+      });
+    }
+
+    function renderVolumeSummary() {
+      const sp = getSplit();
+      const totals = {};
+      sp.items.forEach(item => {
+        const ex = getExById(item.exId);
+        const n = item.sets.length;
+        totals[ex.primary] = (totals[ex.primary] || 0) + n;
+        ex.synergists.forEach(sy => { totals[sy] = (totals[sy] || 0) + n * 0.5; });
+      });
+      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const wrap = document.getElementById('volumeSummary');
+      if (!entries.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-400">Adicione exercícios para ver o estímulo muscular.</p>';
+        return;
+      }
+      const maxVal = Math.max(...entries.map(e => e[1]), 1);
+      wrap.innerHTML = entries.map(([muscle, val]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span class="text-slate-700">${muscle}</span>
+            <span class="text-coral">${val.toFixed(1).replace('.0', '')} séries</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-coral rounded-full" style="width:${Math.min(100, (val / maxVal) * 100)}%"></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderEvolutionChart() {
+      const st = getStudent();
+      const data = st.weeks.map(wk => {
+        let expVol = 0, actVol = 0;
+        const splits = state.chartSplitFilter === 'ALL' ? wk.splits : wk.splits.filter(s => s.id === state.chartSplitFilter);
+        splits.forEach(sp => sp.items.forEach(it => it.sets.forEach(s => {
+          expVol += (parseFloat(s.expReps) || 0) * (parseFloat(s.expKg) || 0);
+          actVol += (parseFloat(s.actReps) || 0) * (parseFloat(s.actKg) || 0);
+        })));
+        return { label: wk.label.replace('Semana ', 'S'), expVol: Math.round(expVol), actVol: Math.round(actVol) };
+      });
+      const rows = data.map(d => `
+        <tr class="border-t border-slate-100 text-[11px]">
+          <td class="py-1.5 font-bold text-slate-700">${d.label}</td>
+          <td class="py-1.5 text-right text-slate-500">${d.expVol} kg</td>
+          <td class="py-1.5 text-right font-extrabold text-coral">${d.actVol} kg</td>
+        </tr>`).join('');
+      document.getElementById('evolutionChart').innerHTML = `
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="text-[9px] uppercase tracking-wider text-slate-400">
+              <th class="text-left pb-1">Semana</th>
+              <th class="text-right pb-1">Esperado</th>
+              <th class="text-right pb-1">Realizado</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderSessionHistory() {
+      const st = getStudent();
+      const logs = st.sessionLogs || [];
+      document.getElementById('sessionHistoryCount').textContent = logs.length;
+      const chartEl = document.getElementById('contextChart');
+      const listEl = document.getElementById('sessionHistoryList');
+
+      if (!logs.length) {
+        if (chartEl) chartEl.innerHTML = '';
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3">Quando a aluna finalizar um treino, o RPE, sono e dor aparecem aqui.</p>`;
+        return;
+      }
+
+      // Gráfico visual dos últimos feedbacks (RPE + Energia + Estresse)
+      if (chartEl) {
+        const recent = logs.slice(0, 6).reverse();
+        const bars = recent.map(log => {
+          const rpe = log.rpe || 0;
+          const rpeH = Math.max(6, Math.round((rpe / 10) * 56));
+          const energy = log.energy || 0;
+          const stress = log.stress || 0;
+          const shortDate = (log.date || '').split(' ')[0].slice(0, 5);
+          return `
+            <div class="flex flex-col items-center gap-1 flex-1 min-w-[38px]">
+              <div class="flex items-end gap-0.5 h-16">
+                <div title="RPE: ${rpe}/10" class="w-3 rounded-t bg-coral transition-all" style="height:${rpeH}px"></div>
+                ${energy ? `<div title="Energia: ${energy}/5" class="w-2 rounded-t bg-emerald-600 transition-all" style="height:${Math.max(4, Math.round((energy / 5) * 56))}px"></div>` : ''}
+                ${stress ? `<div title="Estresse: ${stress}/5" class="w-2 rounded-t bg-amber-500 transition-all" style="height:${Math.max(4, Math.round((stress / 5) * 56))}px"></div>` : ''}
+              </div>
+              <span class="text-[9px] font-bold text-slate-500">${shortDate}</span>
+            </div>`;
+        }).join('');
+        chartEl.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-end justify-between gap-1 px-1">${bars}</div>
+            <div class="flex flex-wrap items-center justify-center gap-3 text-[9px] font-bold text-slate-500 pt-1 border-t border-slate-200/70">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-coral inline-block"></span>RPE</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-600 inline-block"></span>Energia</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-500 inline-block"></span>Estresse</span>
+            </div>
+          </div>`;
+      }
+
+      listEl.innerHTML = logs.map((log, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-800">${log.split} · ${log.week}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-slate-400">${log.date}</span>
+              <button type="button" data-dellog="${idx}" title="Apagar este feedback" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 cursor-pointer transition">×</button>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-600">⏱ ${log.duration} · RPE ${log.rpe || '-'} · Sono: ${log.sleep} · Dor: ${log.soreness}</p>
+          ${log.notes ? `<p class="text-[10px] text-slate-600 italic">"${log.notes}"</p>` : ''}
+        </div>`).join('');
+
+      listEl.querySelectorAll('button[data-dellog]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.dellog);
+          st.sessionLogs.splice(i, 1);
+          if (i === 0) {
+            st.feedback = st.sessionLogs.length
+              ? `${st.sessionLogs[0].split} (${st.sessionLogs[0].week}) em ${st.sessionLogs[0].date}`
+              : '';
+          }
+          renderStudentControls();
+          scheduleCloudSave();
+          showToast('Feedback removido!', 'info');
+        });
+      });
+    }
+
+    function finishAlunaWorkout() {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+      const st = getStudent();
+      const wk = getWeek();
+      const sp = getSplit();
+      const doneCount = sp.items.filter(i => i.done).length;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      st.lastDone = dateStr;
+
+      const sleepH = document.getElementById('fbSleepHours').value || '';
+      const sleepQ = document.getElementById('fbSleepQual').value || '';
+      const rpe = document.getElementById('fbRpe').value || '';
+      const stress = document.getElementById('fbStress').value || '';
+      const energy = document.getElementById('fbEnergy').value || '';
+      const sore = document.getElementById('fbSoreness').value || '';
+      const notes = document.getElementById('fbNotes').value.trim() || '';
+
+      st.feedback = `${sp.name} (${wk.label}) em ${dateStr} · ${doneCount}/${sp.items.length} feitos · Tempo: ${formatTime(state.timerSeconds)}${rpe ? ' · RPE: ' + rpe + '/10' : ''}`;
+      if (!st.sessionLogs) st.sessionLogs = [];
+      st.sessionLogs.unshift({
+        date: dateStr, split: sp.name, week: wk.label, duration: formatTime(state.timerSeconds),
+        rpe: rpe ? Number(rpe) : null,
+        stress: stress ? Number(stress) : null,
+        energy: energy ? Number(energy) : null,
+        sleep: sleepH ? `${sleepH}h (${sleepQ})` : sleepQ,
+        soreness: sore,
+        notes
+      });
+
+      showToast('Treino e feedback enviados para a Personal!', 'success');
+      state.timerSeconds = 0;
+      document.getElementById('timerDisplay').textContent = '00:00';
+      renderStudentControls();
+      renderAlunaView();
+      if (typeof window.__apsCloudPush === 'function') window.__apsCloudPush();
+      else scheduleCloudSave();
+    }
+
+    function renderAssessChart(targetId) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      const st = getStudent();
+      const list = st.assessments || [];
+      if (!list.length) {
+        el.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Nenhuma avaliação registrada ainda.</p>';
+        return;
+      }
+      const rows = list.map(a => {
+        const w = parseFloat(a.weight) || 0;
+        const h = parseFloat(a.height) || 0;
+        const imc = (w > 0 && h > 0) ? (w / ((h / 100) * (h / 100))).toFixed(1) : '—';
+        return `
+          <tr class="border-t border-slate-100 text-[11px]">
+            <td class="py-1.5 font-bold text-slate-800">${a.label || 'Av.'}<br><span class="text-[9px] font-normal text-slate-400">${a.date || ''}</span></td>
+            <td class="py-1.5 text-right font-bold text-slate-700">${a.weight ? a.weight + ' kg' : '—'}</td>
+            <td class="py-1.5 text-right font-bold text-coral">${a.bodyFat ? a.bodyFat + '%' : '—'}</td>
+            <td class="py-1.5 text-right text-slate-600">${imc}</td>
+          </tr>`;
+      }).join('');
+      const maxW = Math.max(...list.map(a => parseFloat(a.weight) || 0), 1);
+      const bars = list.map(a => {
+        const w = parseFloat(a.weight) || 0;
+        const bf = parseFloat(a.bodyFat) || 0;
+        const wH = Math.max(8, Math.round((w / maxW) * 60));
+        const bfH = Math.max(6, Math.round((bf / 50) * 60));
+        return `
+          <div class="flex flex-col items-center gap-1 flex-1 min-w-[44px]">
+            <div class="flex items-end gap-1 h-16">
+              <div title="Peso: ${w} kg" class="w-3.5 rounded-t bg-navy" style="height:${wH}px"></div>
+              <div title="% Gordura: ${bf}%" class="w-3.5 rounded-t bg-coral" style="height:${bfH}px"></div>
+            </div>
+            <span class="text-[9px] font-bold text-slate-500">${(a.label || '').slice(0, 6)}</span>
+          </div>`;
+      }).join('');
+      el.innerHTML = `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-end justify-between gap-2">${bars}</div>
+            <div class="flex items-center justify-center gap-4 text-[10px] font-bold text-slate-500 mt-2 pt-2 border-t border-slate-200/70">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-navy inline-block"></span>Peso</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-coral inline-block"></span>% Gordura</span>
+            </div>
+          </div>
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="text-[9px] uppercase tracking-wider text-slate-400">
+                <th class="text-left pb-1">Avaliação</th>
+                <th class="text-right pb-1">Peso</th>
+                <th class="text-right pb-1">% Gord.</th>
+                <th class="text-right pb-1">IMC</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderAssessments() {
+      const st = getStudent();
+      if (!st.assessments || !st.assessments.length) {
+        st.assessments = [{ label: 'Av. 1', date: new Date().toLocaleDateString('pt-BR'), weight: '', height: '', bodyFat: '', waist: '', hip: '', fcRest: '', aerobic: '', condNotes: '', flex: '', plank: '', neuroNotes: '' }];
+        st.activeAssessIdx = 0;
+      }
+      if (st.activeAssessIdx >= st.assessments.length) st.activeAssessIdx = 0;
+      const tabs = document.getElementById('assessTabs');
+      if (tabs) {
+        tabs.innerHTML = st.assessments.map((a, idx) => {
+          const active = idx === st.activeAssessIdx;
+          return `<button type="button" data-aidx="${idx}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+            active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">${a.label || 'Av. ' + (idx + 1)}</button>`;
+        }).join('');
+        tabs.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            st.activeAssessIdx = Number(btn.dataset.aidx);
+            renderAssessments();
+          });
+        });
+      }
+      const cur = st.assessments[st.activeAssessIdx];
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      setVal('assLabel', cur.label);
+      setVal('assDate', cur.date);
+      setVal('assWeight', cur.weight);
+      setVal('assHeight', cur.height);
+      setVal('assBodyFat', cur.bodyFat);
+      setVal('assWaist', cur.waist);
+      setVal('assHip', cur.hip);
+      setVal('assFcRest', cur.fcRest);
+      setVal('assAerobic', cur.aerobic);
+      setVal('assCondNotes', cur.condNotes);
+      setVal('assFlex', cur.flex);
+      setVal('assPlank', cur.plank);
+      setVal('assNeuroNotes', cur.neuroNotes);
+
+      const w = parseFloat(cur.weight) || 0;
+      const h = parseFloat(cur.height) || 0;
+      const imcEl = document.getElementById('assImcDisplay');
+      if (imcEl) imcEl.textContent = (w > 0 && h > 0) ? (w / ((h / 100) * (h / 100))).toFixed(1) : '—';
+
+      renderAssessChart('assessChart');
+      renderAssessChart('alunaAssessChart');
+    }
+
+    function renderAlunaView() {
+      const st = getStudent();
+      const wk = getWeek();
+      const sp = getSplit();
+
+      const greetingEl = document.getElementById('alunaGreeting');
+      if (greetingEl) greetingEl.textContent = st.greeting || 'Bora treinar com foco hoje?';
+      const nameEl = document.getElementById('alunaHeaderName');
+      if (nameEl) nameEl.textContent = st.name;
+      const lastEl = document.getElementById('alunaLastDone');
+      if (lastEl) lastEl.textContent = st.lastDone ? `Última execução: ${st.lastDone}` : 'Última execução: ainda não registrada';
+      const noteEl = document.getElementById('alunaNoteText');
+      if (noteEl) noteEl.textContent = wk.note || 'Sem recados para esta semana.';
+
+      const weekSel = document.getElementById('alunaWeekSelect');
+      if (weekSel) {
+        weekSel.innerHTML = st.weeks.map((w, i) => `<option value="${i}" ${i === st.activeWeekIdx ? 'selected' : ''}>${w.label}${w.date ? ' (' + w.date + ')' : ''}</option>`).join('');
+      }
+
+      const spWrap = document.getElementById('alunaSplitButtons');
+      if (spWrap) {
+        spWrap.innerHTML = wk.splits.map((s, i) => {
+          const active = i === st.activeSplitIdx;
+          return `<button type="button" data-asp="${i}" class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+            active ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">${s.name}</button>`;
+        }).join('');
+        spWrap.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            st.activeSplitIdx = Number(btn.dataset.asp);
+            renderAlunaView();
+          });
+        });
+      }
+
+      const listEl = document.getElementById('alunaWorkoutList');
+      if (listEl) {
+        if (!sp.items.length) {
+          listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-dashed border-slate-300">Nenhum exercício neste treino ainda.</div>`;
+        } else {
+          listEl.innerHTML = sp.items.map((item, exIdx) => {
+            const ex = getExById(item.exId);
+            const rows = item.sets.map((s, sIdx) => `
+              <div class="grid grid-cols-12 gap-1.5 items-center text-xs py-1.5 border-b border-slate-100 last:border-0">
+                <span class="col-span-2 font-bold text-slate-400">S${sIdx + 1}</span>
+                <span class="col-span-4 text-center font-semibold text-slate-500">${s.expReps} × ${s.expKg}kg</span>
+                <input data-aex="${exIdx}" data-aset="${sIdx}" data-afield="actReps" type="number" value="${s.actReps}" placeholder="Reps" class="col-span-3 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-center font-bold text-slate-800" />
+                <input data-aex="${exIdx}" data-aset="${sIdx}" data-afield="actKg" type="number" value="${s.actKg}" placeholder="kg" class="col-span-3 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-center font-bold text-slate-800" />
+              </div>`).join('');
+            return `
+              <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3 ${item.done ? 'opacity-80' : ''}">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 ${item.done ? 'line-through text-slate-400' : ''}">${ex.name}</h3>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-coral">${ex.primary}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">${item.method || 'Padrão'}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">⏱ ${item.rest || '60s'}</span>
+                      <a href="${ytSearchUrl(ex.name)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700">▶ Vídeo</a>
+                    </div>
+                  </div>
+                  <button type="button" data-adone="${exIdx}" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer transition ${
+                    item.done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'
+                  }">${item.done ? '✓ Feito' : 'Marcar'}</button>
+                </div>
+                <div class="rounded-xl bg-slate-50/70 p-2.5 border border-slate-100">
+                  <div class="grid grid-cols-12 gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">
+                    <span class="col-span-2">Série</span>
+                    <span class="col-span-4 text-center">Meta</span>
+                    <span class="col-span-3 text-center">Reps</span>
+                    <span class="col-span-3 text-center">Carga</span>
+                  </div>
+                  ${rows}
+                </div>
+              </div>`;
+          }).join('');
+
+          listEl.querySelectorAll('button[data-adone]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const idx = Number(btn.dataset.adone);
+              sp.items[idx].done = !sp.items[idx].done;
+              renderAlunaView();
+              scheduleCloudSave();
+            });
+          });
+          listEl.querySelectorAll('input[data-afield]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              sp.items[Number(inp.dataset.aex)].sets[Number(inp.dataset.aset)][inp.dataset.afield] = inp.value;
+              scheduleCloudSave();
+            });
+          });
+        }
+      }
+
+      renderAssessChart('alunaAssessChart');
+    }
+
+    function renderAll() {
+      renderStudentControls();
+      renderFilters();
+      renderLibrary();
+      renderWeekControls();
+      renderSplitButtons();
+      renderWorkout();
+      renderVolumeSummary();
+      renderEvolutionChart();
+      renderAssessments();
+      renderAlunaView();
+    }
+
+    // Troca de Modos (Personal / Aluna)
+    document.getElementById('btnModePersonal').addEventListener('click', () => {
+      document.getElementById('viewPersonal').classList.remove('hidden');
+      document.getElementById('viewAluna').classList.add('hidden');
+      document.getElementById('btnModePersonal').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#06242E] text-white shadow-sm transition cursor-pointer';
+      document.getElementById('btnModeAluna').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#06242E] transition cursor-pointer';
+    });
+    document.getElementById('btnModeAluna').addEventListener('click', () => {
+      document.getElementById('viewPersonal').classList.add('hidden');
+      document.getElementById('viewAluna').classList.remove('hidden');
+      document.getElementById('btnModeAluna').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#06242E] text-white shadow-sm transition cursor-pointer';
+      document.getElementById('btnModePersonal').className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-[#06242E] transition cursor-pointer';
+      renderAlunaView();
+    });
+
+    // Gerenciamento de Alunas
+    document.getElementById('btnAddStudent').addEventListener('click', () => {
+      document.getElementById('newStudentBox').classList.remove('hidden');
+      document.getElementById('inputNewStudentName').focus();
+    });
+    document.getElementById('btnCancelNewStudent').addEventListener('click', () => {
+      document.getElementById('newStudentBox').classList.add('hidden');
+    });
+    document.getElementById('btnConfirmNewStudent').addEventListener('click', () => {
+      const name = document.getElementById('inputNewStudentName').value.trim();
+      if (!name) return;
+      state.students.push(createStudentData(name, 'taina'));
+      state.activeStudentIdx = state.students.length - 1;
+      document.getElementById('inputNewStudentName').value = '';
+      document.getElementById('newStudentBox').classList.add('hidden');
+      renderAll();
+      scheduleCloudSave();
+      showToast(`Aluna ${name} adicionada!`, 'success');
+    });
+    document.getElementById('btnCopyStudentLink').addEventListener('click', () => {
+      const st = getStudent();
+      const slug = st.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+      const url = `${window.location.origin}${window.location.pathname}?aluna=${slug}`;
+      navigator.clipboard.writeText(url).then(() => showToast(`Link de ${st.name} copiado!`, 'success'));
+    });
+
+    // Abas TORQ
+    document.getElementById('tabTorqAnamnese').addEventListener('click', () => {
+      document.getElementById('panelTorqAnamnese').classList.remove('hidden');
+      document.getElementById('panelTorqAcomp').classList.add('hidden');
+    });
+    document.getElementById('tabTorqAcomp').addEventListener('click', () => {
+      document.getElementById('panelTorqAcomp').classList.remove('hidden');
+      document.getElementById('panelTorqAnamnese').classList.add('hidden');
+    });
+
+    // Busca e Finalizar Treino
+    document.getElementById('searchExercise').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderLibrary();
+    });
+    document.getElementById('btnAlunaFinishBottom').addEventListener('click', finishAlunaWorkout);
+    document.getElementById('btnTimerFinish').addEventListener('click', finishAlunaWorkout);
+    document.getElementById('btnTimerStart').addEventListener('click', () => {
+      if (state.timerInterval) return;
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        document.getElementById('timerDisplay').textContent = formatTime(state.timerSeconds);
+      }, 1000);
+    });
+    document.getElementById('btnTimerPause').addEventListener('click', () => {
+      clearInterval(state.timerInterval);
+      state.timerInterval = null;
+    });
+    document.getElementById('alunaWeekSelect').addEventListener('change', (e) => {
+      getStudent().activeWeekIdx = Number(e.target.value);
+      getStudent().activeSplitIdx = 0;
+      renderAll();
+    });
+    document.getElementById('btnInstallApp').addEventListener('click', () => {
+      document.getElementById('installAppGuide').classList.toggle('hidden');
+    });
+    document.getElementById('btnCloseInstallGuide').addEventListener('click', () => {
+      document.getElementById('installAppGuide').classList.add('hidden');
+    });
+
+    // Abas Personal: Treinos / Avaliações
+    document.getElementById('btnPersonalTabWorkouts')?.addEventListener('click', () => {
+      document.getElementById('personalWorkoutsGrid').classList.remove('hidden');
+      document.getElementById('personalAssessSection').classList.add('hidden');
+      document.getElementById('btnPersonalTabWorkouts').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer transition';
+      document.getElementById('btnPersonalTabAssess').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+    });
+    document.getElementById('btnPersonalTabAssess')?.addEventListener('click', () => {
+      document.getElementById('personalWorkoutsGrid').classList.add('hidden');
+      document.getElementById('personalAssessSection').classList.remove('hidden');
+      document.getElementById('btnPersonalTabAssess').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer transition';
+      document.getElementById('btnPersonalTabWorkouts').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+      renderAssessments();
+    });
+
+    // Abas Aluna: Meu Treino / Minha Evolução
+    document.getElementById('btnAlunaTabWorkout')?.addEventListener('click', () => {
+      document.getElementById('alunaWorkoutSection').classList.remove('hidden');
+      document.getElementById('alunaEvolutionSection').classList.add('hidden');
+      document.getElementById('btnAlunaTabWorkout').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer transition';
+      document.getElementById('btnAlunaTabEvolution').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+    });
+    document.getElementById('btnAlunaTabEvolution')?.addEventListener('click', () => {
+      document.getElementById('alunaWorkoutSection').classList.add('hidden');
+      document.getElementById('alunaEvolutionSection').classList.remove('hidden');
+      document.getElementById('btnAlunaTabEvolution').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer transition';
+      document.getElementById('btnAlunaTabWorkout').className = 'px-4 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+      renderAssessChart('alunaAssessChart');
+    });
+
+    // Botões de Avaliação
+    document.getElementById('btnAddAssessment')?.addEventListener('click', () => {
+      const st = getStudent();
+      if (!st.assessments) st.assessments = [];
+      st.assessments.push({
+        label: `Av. ${st.assessments.length + 1}`,
+        date: new Date().toLocaleDateString('pt-BR'),
+        weight: '', height: st.assessments[st.assessments.length - 1]?.height || '', bodyFat: '', waist: '', hip: '',
+        fcRest: '', aerobic: '', condNotes: '', flex: '', plank: '', neuroNotes: ''
+      });
+      st.activeAssessIdx = st.assessments.length - 1;
+      renderAssessments();
+      scheduleCloudSave();
+      showToast('Nova avaliação adicionada!', 'success');
+    });
+    document.getElementById('btnRemoveAssessment')?.addEventListener('click', () => {
+      const st = getStudent();
+      if (!st.assessments || st.assessments.length <= 1) {
+        showToast('Mantenha pelo menos 1 avaliação.', 'error');
+        return;
+      }
+      st.assessments.splice(st.activeAssessIdx, 1);
+      st.activeAssessIdx = Math.max(0, st.activeAssessIdx - 1);
+      renderAssessments();
+      scheduleCloudSave();
+      showToast('Avaliação removida.', 'info');
+    });
+    [
+      ['assLabel', 'label'], ['assDate', 'date'], ['assWeight', 'weight'], ['assHeight', 'height'],
+      ['assBodyFat', 'bodyFat'], ['assWaist', 'waist'], ['assHip', 'hip'],
+      ['assFcRest', 'fcRest'], ['assAerobic', 'aerobic'], ['assCondNotes', 'condNotes'],
+      ['assFlex', 'flex'], ['assPlank', 'plank'], ['assNeuroNotes', 'neuroNotes']
+    ].forEach(([elId, field]) => {
+      document.getElementById(elId)?.addEventListener('input', (e) => {
+        const st = getStudent();
+        const cur = st.assessments[st.activeAssessIdx];
+        if (!cur) return;
+        cur[field] = e.target.value;
+        const w = parseFloat(cur.weight) || 0;
+        const h = parseFloat(cur.height) || 0;
+        const imcEl = document.getElementById('assImcDisplay');
+        if (imcEl) imcEl.textContent = (w > 0 && h > 0) ? (w / ((h / 100) * (h / 100))).toFixed(1) : '—';
+        renderAssessChart('assessChart');
+        renderAssessChart('alunaAssessChart');
+        scheduleCloudSave();
+      });
+    });
+
+    // Botões de Semana e Treino
+    document.getElementById('btnAddWeek')?.addEventListener('click', () => {
+      const st = getStudent();
+      st.weeks.push({
+        label: `Semana ${st.weeks.length + 1}`,
+        date: new Date().toLocaleDateString('pt-BR'),
+        note: '',
+        splits: [{ id: 'A', name: 'Treino A', items: [] }]
+      });
+      st.activeWeekIdx = st.weeks.length - 1;
+      st.activeSplitIdx = 0;
+      renderAll();
+      scheduleCloudSave();
+      showToast('Nova semana criada!', 'success');
+    });
+    document.getElementById('btnDupWeek')?.addEventListener('click', () => {
+      const st = getStudent();
+      const copy = JSON.parse(JSON.stringify(getWeek()));
+      copy.label = `${copy.label} (Cópia)`;
+      st.weeks.push(copy);
+      st.activeWeekIdx = st.weeks.length - 1;
+      st.activeSplitIdx = 0;
+      renderAll();
+      scheduleCloudSave();
+      showToast('Semana duplicada!', 'success');
+    });
+    document.getElementById('btnRemoveWeek')?.addEventListener('click', () => {
+      const st = getStudent();
+      if (st.weeks.length <= 1) { showToast('Mantenha pelo menos 1 semana.', 'error'); return; }
+      st.weeks.splice(st.activeWeekIdx, 1);
+      st.activeWeekIdx = Math.max(0, st.activeWeekIdx - 1);
+      st.activeSplitIdx = 0;
+      renderAll();
+      scheduleCloudSave();
+    });
+    document.getElementById('btnAddSplit')?.addEventListener('click', () => {
+      const wk = getWeek();
+      const nextChar = String.fromCharCode(65 + wk.splits.length);
+      wk.splits.push({ id: nextChar, name: `Treino ${nextChar}`, items: [] });
+      getStudent().activeSplitIdx = wk.splits.length - 1;
+      renderAll();
+      scheduleCloudSave();
+    });
+    document.getElementById('btnRemoveSplit')?.addEventListener('click', () => {
+      const wk = getWeek();
+      if (wk.splits.length <= 1) { showToast('Mantenha pelo menos 1 treino.', 'error'); return; }
+      wk.splits.splice(getStudent().activeSplitIdx, 1);
+      getStudent().activeSplitIdx = Math.max(0, getStudent().activeSplitIdx - 1);
+      renderAll();
+      scheduleCloudSave();
+    });
+
+    document.getElementById('inputWeekLabel')?.addEventListener('input', (e) => { getWeek().label = e.target.value; renderWeekControls(); scheduleCloudSave(); });
+    document.getElementById('inputWeekDate')?.addEventListener('input', (e) => { getWeek().date = e.target.value; scheduleCloudSave(); });
+    document.getElementById('inputPersonalNote')?.addEventListener('input', (e) => { getWeek().note = e.target.value; renderAlunaView(); scheduleCloudSave(); });
+    document.getElementById('inputPersonalGreeting')?.addEventListener('input', (e) => { getStudent().greeting = e.target.value; renderAlunaView(); scheduleCloudSave(); });
+    document.getElementById('inputSplitName')?.addEventListener('input', (e) => { getSplit().name = e.target.value; renderSplitButtons(); renderAlunaView(); scheduleCloudSave(); });
+
+    // Criar Exercício Customizado
+    document.getElementById('btnToggleCustomEx')?.addEventListener('click', () => document.getElementById('customExBox').classList.toggle('hidden'));
+    document.getElementById('btnCancelCustomEx')?.addEventListener('click', () => document.getElementById('customExBox').classList.add('hidden'));
+    document.getElementById('btnSaveCustomEx')?.addEventListener('click', () => {
+      const name = document.getElementById('inputCustomExName').value.trim();
+      const primary = document.getElementById('selectCustomExPrimary').value;
+      const synRaw = document.getElementById('inputCustomExSyn').value.trim();
+      if (!name) return;
+      EXERCISE_DB.unshift({
+        id: 'custom_' + Date.now(),
+        name,
+        primary,
+        synergists: synRaw ? synRaw.split(',').map(s => s.trim()).filter(Boolean) : [],
+        side: 'front'
+      });
+      document.getElementById('inputCustomExName').value = '';
+      document.getElementById('inputCustomExSyn').value = '';
+      document.getElementById('customExBox').classList.add('hidden');
+      renderLibrary();
+      showToast(`${name} adicionado à biblioteca!`, 'success');
+    });
+
+    // Remover aluna + Backup + Restaurar
+    document.getElementById('btnRemoveStudent')?.addEventListener('click', () => {
+      if (state.students.length <= 1) { showToast('Mantenha pelo menos 1 aluna.', 'error'); return; }
+      const removed = state.students.splice(state.activeStudentIdx, 1)[0];
+      state.activeStudentIdx = Math.max(0, state.activeStudentIdx - 1);
+      renderAll();
+      scheduleCloudSave();
+      showToast(`Aluna ${removed.name} removida.`, 'info');
+    });
+    document.getElementById('btnExportBackup')?.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ students: state.students, sheetAnamneseUrl: state.sheetAnamneseUrl, sheetAcompUrl: state.sheetAcompUrl }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_aps_torq_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('Backup baixado!', 'success');
+    });
+    document.getElementById('inputImportBackup')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.students) && parsed.students.length) {
+            state.students = parsed.students;
+            state.activeStudentIdx = 0;
+            renderAll();
+            scheduleCloudSave();
+            showToast('Backup restaurado com sucesso!', 'success');
+          }
+        } catch {
+          showToast('Arquivo de backup inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Filtro do Gráfico de Evolução
+    document.getElementById('selectChartSplit')?.addEventListener('change', (e) => {
+      state.chartSplitFilter = e.target.value;
+      renderEvolutionChart();
+    });
+
+    // Respostas TORQ (inputs + copiar + planilhas)
+    [['inputTorqGoal', 'goal'], ['inputTorqAlerts', 'alerts'], ['inputTorqSleep', 'sleep'], ['inputTorqWeight', 'weight'], ['inputTorqAcompNote', 'acompNote']].forEach(([elId, field]) => {
+      document.getElementById(elId)?.addEventListener('input', (e) => {
+        const st = getStudent();
+        if (!st.torq) st.torq = {};
+        st.torq[field] = e.target.value;
+        scheduleCloudSave();
+      });
+    });
+    document.getElementById('btnOpenSheetConfig')?.addEventListener('click', () => document.getElementById('sheetConfigBox').classList.toggle('hidden'));
+    document.getElementById('btnSaveSheetUrl')?.addEventListener('click', () => {
+      state.sheetAnamneseUrl = document.getElementById('inputSheetAnamnese').value.trim();
+      state.sheetAcompUrl = document.getElementById('inputSheetAcomp').value.trim();
+      const la = document.getElementById('linkOpenSheetAnamnese');
+      const lc = document.getElementById('linkOpenSheetAcomp');
+      if (state.sheetAnamneseUrl) { la.href = state.sheetAnamneseUrl; la.classList.remove('hidden'); }
+      if (state.sheetAcompUrl) { lc.href = state.sheetAcompUrl; lc.classList.remove('hidden'); }
+      document.getElementById('sheetConfigBox').classList.add('hidden');
+      scheduleCloudSave();
+      showToast('Links salvos!', 'success');
+    });
+    document.getElementById('btnCopyAnamnese')?.addEventListener('click', () => {
+      navigator.clipboard.writeText('https://docs.google.com/forms/d/1UPf5sM3kU6hAm8kZEVtGw9Hmx07f6BbW73aQOm43zE0/viewform')
+        .then(() => showToast('Link da Anamnese copiado!', 'success'));
+    });
+    document.getElementById('btnCopyAcompanhamento')?.addEventListener('click', () => {
+      navigator.clipboard.writeText('https://docs.google.com/forms/d/e/1FAIpQLSf26mJ8beO-mwRGWNbKOlA6FMLAbdAdKtji8G8dDM965GehFQ/viewform')
+        .then(() => showToast('Link de Acompanhamento copiado!', 'success'));
+    });
+
+    // Inicializa
+    renderAll();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const alunaParam = urlParams.get('aluna');
+    if (alunaParam) {
+      const normalized = alunaParam.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const idx = state.students.findIndex(s => s.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === normalized);
+      if (idx >= 0) state.activeStudentIdx = idx;
+      document.getElementById('modeSwitcher')?.classList.add('hidden');
+      document.getElementById('btnModeAluna')?.click();
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYGurnU3WhWn4PzG4S943emTBEpKmFPzo",
+      authDomain: "workout-20843.firebaseapp.com",
+      projectId: "workout-20843",
+      storageBucket: "workout-20843.firebasestorage.app",
+      messagingSenderId: "392936052824",
+      appId: "1:392936052824:web:c6862437c849eed55e122d"
+    };
+
+    const badge = document.getElementById('cloudStatusBadge');
+    const setBadge = (text, ok) => {
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = ok
+        ? 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const docRef = doc(db, 'aps_torq', 'main_state');
+
+      await signInAnonymously(auth);
+      setBadge('☁ Sincronizado', true);
+
+      let isApplyingRemote = false;
+      onSnapshot(docRef, (snap) => {
+        if (!snap.exists()) return;
+        const remote = snap.data();
+        if (!remote || !remote.payload) return;
+        try {
+          isApplyingRemote = true;
+          const parsed = JSON.parse(remote.payload);
+          if (Array.isArray(parsed.students) && parsed.students.length) {
+            state.students = parsed.students;
+            if (typeof parsed.sheetAnamneseUrl === 'string') state.sheetAnamneseUrl = parsed.sheetAnamneseUrl;
+            if (typeof parsed.sheetAcompUrl === 'string') state.sheetAcompUrl = parsed.sheetAcompUrl;
+            if (state.activeStudentIdx >= state.students.length) state.activeStudentIdx = 0;
+            renderAll();
+          }
+          setBadge('☁ Sincronizado', true);
+        } catch (err) {
+          console.error('Erro ao aplicar dados da nuvem:', err);
+        } finally {
+          isApplyingRemote = false;
+        }
+      }, () => setBadge('☁ Offline', false));
+
+      window.__apsCloudPush = async () => {
+        if (isApplyingRemote) return;
+        try {
+          setBadge('☁ Salvando...', true);
+          const payload = JSON.stringify({
+            students: state.students,
+            sheetAnamneseUrl: state.sheetAnamneseUrl || '',
+            sheetAcompUrl: state.sheetAcompUrl || '',
+          });
+          await setDoc(docRef, { payload, updatedAt: Date.now() });
+          setBadge('☁ Sincronizado', true);
+        } catch (err) {
+          console.error('Erro ao salvar na nuvem:', err);
+          setBadge('☁ Erro ao salvar', false);
+        }
+      };
+    } catch (err) {
+      console.error('Erro ao iniciar Firebase:', err);
+      setBadge('☁ Offline', false);
+    }
+  </script>
+</body>
+</html>
